@@ -4,14 +4,13 @@ Editor de memória para jogos, no espírito do Cheat Engine, escrito em C# com A
 Cadastre o executável do jogo, salve cheats em notação de ponteiro e reaplique-os a
 qualquer momento — ou empacote tudo em um trainer `.exe` independente.
 
-![Biblioteca do GaussHacking](docs/biblioteca.png)
-
 ## Demonstração
 
-<video src="https://github.com/GaussNoob/GaussHacking/releases/download/v1.0.0/gausshacking-demo.mp4" controls width="100%"></video>
+[![Assistir à demonstração do GaussHacking](docs/biblioteca.png)](https://github.com/GaussNoob/GaussHacking/releases/download/v1.0.0/gausshacking-demo.mp4)
 
-▶️ Se o player acima não carregar,
-[assista ou baixe o vídeo aqui](https://github.com/GaussNoob/GaussHacking/releases/download/v1.0.0/gausshacking-demo.mp4).
+▶️ **[Assistir ao vídeo de demonstração](https://github.com/GaussNoob/GaussHacking/releases/download/v1.0.0/gausshacking-demo.mp4)**
+— clique na imagem acima ou no link (mp4, 88 MB). O GitHub não reproduz vídeo
+embutido em README, então o arquivo abre no player do navegador.
 
 ## Baixar
 
