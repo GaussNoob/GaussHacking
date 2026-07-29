@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:GaussHacking.Presentation.ViewModels"
+             xmlns:ctl="using:GaussHacking.Presentation.Controls"
+             mc:Ignorable="d"
+             d:DesignWidth="940"
+             d:DesignHeight="680"
+             x:Class="GaussHacking.Presentation.Views.ProcessesView"
+             x:DataType="vm:ProcessesViewModel">
+
+    <Grid RowDefinitions="Auto,*" Margin="24,22,24,20">
+
+        <!-- ============================ Cabeçalho ============================ -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Text="Processos" Classes="display" />
+                <TextBlock Text="{Binding ProcessCountLabel}" Classes="caption" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Classes="inset" Width="248" Height="38">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <ctl:IconGlyph Grid.Column="0"
+                                       Classes="muted"
+                                       Size="16"
+                                       Margin="12,0,0,0"
+                                       Data="{StaticResource IconSearch}" />
+                        <TextBox Grid.Column="1"
+                                 Classes="bare"
+                                 Text="{Binding SearchText, Mode=TwoWay}"
+                                 PlaceholderText="Buscar por nome, PID ou janela"
+                                 MinHeight="36"
+                                 Padding="8,0,10,0"
+                                 VerticalContentAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Button Classes="ghost iconOnly"
+                        Command="{Binding RefreshCommand}"
+                        ToolTip.Tip="Atualizar lista de processos">
+                    <ctl:IconGlyph Size="17" Data="{StaticResource IconRefresh}" />
+                </Button>
+
+                <Button Classes="accent"
+                        Command="{Binding AddSelectedToLibraryCommand}"
+                        IsEnabled="{Binding HasSelection}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ctl:IconGlyph Size="16" Data="{StaticResource IconPlus}" />
+                        <TextBlock Text="Adicionar à biblioteca" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ============================ Tabela ============================ -->
+        <Border Grid.Row="1" Classes="panel">
+            <Grid RowDefinitions="Auto,Auto,*">
+
+                <Grid Grid.Row="0" ColumnDefinitions="*,90,110,120" Margin="16,14,16,10">
+                    <TextBlock Grid.Column="0" Text="PROCESSO" Classes="sectionLabel" />
+                    <TextBlock Grid.Column="1" Text="PID" Classes="sectionLabel" />
+                    <TextBlock Grid.Column="2" Text="ARQUITETURA" Classes="sectionLabel" />
+                    <TextBlock Grid.Column="3" Text="MEMÓRIA" Classes="sectionLabel" />
+                </Grid>
+
+                <Border Grid.Row="1" Classes="divider" />
+
+                <Panel Grid.Row="2">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,8">
+                        <ItemsControl ItemsSource="{Binding Processes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RunningProcessViewModel">
+                                    <Button Classes="gameRow"
+                                            Classes.selected="{Binding IsSelected}"
+                                            Padding="6,8"
+                                            Command="{Binding $parent[ItemsControl].((vm:ProcessesViewModel)DataContext).SelectProcessCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Grid ColumnDefinitions="*,90,110,120">
+                                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Subtitle}"
+                                                           Classes="mono"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding ProcessId}"
+                                                       Classes="mono"
+                                                       VerticalAlignment="Center" />
+
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding ArchitectureText}"
+                                                       Classes="mono"
+                                                       VerticalAlignment="Center" />
+
+                                            <TextBlock Grid.Column="3"
+                                                       Text="{Binding Memory}"
+                                                       Classes="mono"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <StackPanel IsVisible="{Binding !HasResults}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="10">
+                        <ctl:IconGlyph Classes="muted"
+                                       Size="30"
+                                       Data="{StaticResource IconProcesses}"
+                                       HorizontalAlignment="Center" />
+                        <TextBlock Text="Nenhum processo corresponde à busca"
+                                   Classes="subtitle"
+                                   HorizontalAlignment="Center" />
+                        <Button Classes="ghost"
+                                Content="Limpar busca"
+                                HorizontalAlignment="Center"
+                                Command="{Binding ClearSearchCommand}" />
+                    </StackPanel>
+                </Panel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

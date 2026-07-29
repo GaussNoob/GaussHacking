@@ -1,0 +1,176 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:GaussHacking.Presentation.ViewModels"
+             xmlns:ctl="using:GaussHacking.Presentation.Controls"
+             mc:Ignorable="d"
+             d:DesignWidth="940"
+             d:DesignHeight="680"
+             x:Class="GaussHacking.Presentation.Views.MemoryEditorView"
+             x:DataType="vm:MemoryEditorViewModel">
+
+    <Grid RowDefinitions="Auto,*" Margin="24,22,24,20">
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Editor de memória" Classes="display" />
+            <TextBlock Text="Leia e grave um inteiro de 32 bits diretamente no processo do jogo."
+                       Classes="caption"
+                       Margin="0,4,0,0" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="272,*">
+
+            <!-- ===================== Escolha do alvo ===================== -->
+            <Border Grid.Column="0" Classes="panel" Padding="14">
+                <Grid RowDefinitions="Auto,*">
+                    <TextBlock Grid.Row="0" Text="ALVO" Classes="sectionLabel" Margin="4,2,0,10" />
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <Panel>
+                            <ItemsControl ItemsSource="{Binding Games}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:GameItemViewModel">
+                                        <Button Classes="gameRow"
+                                                Classes.selected="{Binding IsSelected}"
+                                                Command="{Binding $parent[ItemsControl].((vm:MemoryEditorViewModel)DataContext).SelectTargetCommand}"
+                                                CommandParameter="{Binding}">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Border Grid.Column="0"
+                                                        Width="34"
+                                                        Height="34"
+                                                        CornerRadius="{DynamicResource RadiusSmall}"
+                                                        Background="{DynamicResource ArtworkBrush}">
+                                                    <Panel>
+                                                        <Image Source="{Binding Icon}"
+                                                               IsVisible="{Binding HasIcon}"
+                                                               Width="22"
+                                                               Height="22"
+                                                               Stretch="Uniform" />
+                                                        <TextBlock Text="{Binding Initials}"
+                                                                   IsVisible="{Binding HasNoIcon}"
+                                                                   FontSize="12"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center" />
+                                                    </Panel>
+                                                </Border>
+
+                                                <StackPanel Grid.Column="1"
+                                                            Margin="10,0"
+                                                            VerticalAlignment="Center"
+                                                            Spacing="2">
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding ProcessName}" Classes="mono" />
+                                                </StackPanel>
+
+                                                <Ellipse Grid.Column="2"
+                                                         Classes="statusDot"
+                                                         Classes.online="{Binding IsRunning}"
+                                                         VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="Adicione um jogo na Biblioteca para escolher um alvo aqui."
+                                       Classes="caption"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Margin="10"
+                                       VerticalAlignment="Center"
+                                       IsVisible="{Binding LibraryIsEmpty}" />
+                        </Panel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- ===================== Formulário ===================== -->
+            <Border Grid.Column="1" Classes="panel" Margin="18,0,0,0" Padding="26">
+                <StackPanel Spacing="18" MaxWidth="520" HorizontalAlignment="Left">
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="PROCESSO SELECIONADO" Classes="sectionLabel" />
+                        <TextBlock Text="{Binding Target.ProcessName}"
+                                   Classes="title"
+                                   IsVisible="{Binding HasTarget}" />
+                        <TextBlock Text="Nenhum alvo escolhido"
+                                   Classes="title muted"
+                                   IsVisible="{Binding !HasTarget}" />
+                        <Border Classes="badge"
+                                HorizontalAlignment="Left"
+                                IsVisible="{Binding HasTarget}">
+                            <TextBlock Text="{Binding Target.ArchitectureText}" />
+                        </Border>
+                    </StackPanel>
+
+                    <Border Classes="divider" />
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="PONTEIRO" Classes="sectionLabel" />
+                        <TextBox Classes="mono"
+                                 Text="{Binding PointerText, Mode=TwoWay}"
+                                 PlaceholderText="{Binding PointerHint}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Resolve para:" Classes="caption" />
+                            <TextBlock Text="{Binding ResolvedAddress}" Classes="mono" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="220,12,*">
+                        <StackPanel Grid.Column="0" Spacing="8">
+                            <TextBlock Text="TIPO DO VALOR" Classes="sectionLabel" />
+                            <ComboBox HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding ValueTypes}"
+                                      SelectedItem="{Binding ValueType, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="8">
+                            <TextBlock Text="NOVO VALOR" Classes="sectionLabel" />
+                            <TextBox Classes="mono"
+                                     Text="{Binding ValueText, Mode=TwoWay}"
+                                     PlaceholderText="9999" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Classes="accent" Command="{Binding WriteCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ctl:IconGlyph Size="16" Data="{StaticResource IconBolt}" />
+                                <TextBlock Text="Gravar valor" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ReadCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ctl:IconGlyph Size="16" Data="{StaticResource IconDownload}" />
+                                <TextBlock Text="Ler valor atual" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <Border Classes="inset" Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="ÚLTIMA LEITURA" Classes="sectionLabel" />
+                            <TextBlock Text="{Binding LastReadValue}"
+                                       FontSize="24"
+                                       FontWeight="Bold"
+                                       FontFamily="{DynamicResource MonoFontFamily}" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <ctl:IconGlyph Classes="muted" Size="16" Data="{StaticResource IconInfo}" VerticalAlignment="Top" />
+                        <TextBlock Text="O jogo precisa estar em execução. Colchetes seguem o ponteiro, como no Cheat Engine: [jogo.exe + 0x0017E0A8] + 0xEC lê o LocalPlayer e soma o offset do campo. A base do módulo e os ponteiros são resolvidos a cada operação, então o mesmo ponteiro continua valendo depois de reiniciar o jogo."
+                                   Classes="caption"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="440" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

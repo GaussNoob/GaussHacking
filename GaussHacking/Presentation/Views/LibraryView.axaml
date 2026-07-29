@@ -1,0 +1,403 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:GaussHacking.Presentation.ViewModels"
+             xmlns:ctl="using:GaussHacking.Presentation.Controls"
+             mc:Ignorable="d"
+             d:DesignWidth="940"
+             d:DesignHeight="680"
+             x:Class="GaussHacking.Presentation.Views.LibraryView"
+             x:DataType="vm:LibraryViewModel">
+
+    <Grid RowDefinitions="Auto,*" Margin="24,22,24,20">
+
+        <!-- ============================ Cabeçalho ============================ -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Text="Biblioteca" Classes="display" />
+                <TextBlock Text="{Binding GameCountLabel}" Classes="caption" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Classes="inset" Width="248" Height="38">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <ctl:IconGlyph Grid.Column="0"
+                                       Classes="muted"
+                                       Size="16"
+                                       Margin="12,0,0,0"
+                                       Data="{StaticResource IconSearch}" />
+                        <TextBox Grid.Column="1"
+                                 Classes="bare"
+                                 Text="{Binding SearchText, Mode=TwoWay}"
+                                 PlaceholderText="Buscar por nome ou processo"
+                                 MinHeight="36"
+                                 Padding="8,0,10,0"
+                                 VerticalContentAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <Button Classes="ghost iconOnly"
+                        Command="{Binding RefreshCommand}"
+                        ToolTip.Tip="Recarregar biblioteca">
+                    <ctl:IconGlyph Size="17" Data="{StaticResource IconRefresh}" />
+                </Button>
+
+                <Button Classes="accent" Command="{Binding AddGameCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ctl:IconGlyph Size="16" Data="{StaticResource IconPlus}" />
+                        <TextBlock Text="Adicionar jogo" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ============================ Conteúdo ============================ -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+
+            <Panel Grid.Column="0">
+
+                <!-- Grade de jogos cadastrados -->
+                <ScrollViewer IsVisible="{Binding HasResults}"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Games}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GameItemViewModel">
+                                <Button Classes="gameCard"
+                                        Classes.selected="{Binding IsSelected}"
+                                        Command="{Binding $parent[ItemsControl].((vm:LibraryViewModel)DataContext).SelectGameCommand}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel>
+                                        <Panel Height="112">
+                                            <Border Background="{DynamicResource ArtworkBrush}"
+                                                    BorderBrush="{DynamicResource StrokeBrush}"
+                                                    BorderThickness="0,0,0,1"
+                                                    CornerRadius="7,7,0,0" />
+
+                                            <Image Source="{Binding Icon}"
+                                                   IsVisible="{Binding HasIcon}"
+                                                   Width="60"
+                                                   Height="60"
+                                                   Stretch="Uniform" />
+
+                                            <TextBlock Text="{Binding Initials}"
+                                                       IsVisible="{Binding HasNoIcon}"
+                                                       FontSize="30"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+
+                                            <Border Classes="badge"
+                                                    Classes.online="{Binding IsRunning}"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top"
+                                                    Margin="0,10,10,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <Ellipse Classes="statusDot"
+                                                             Classes.online="{Binding IsRunning}"
+                                                             VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding StatusText}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Panel>
+
+                                        <StackPanel Margin="14,12,14,14" Spacing="6">
+                                            <TextBlock Text="{Binding Name}"
+                                                       Classes="subtitle"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding ProcessName}"
+                                                       Classes="mono"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <Border Classes="badge"
+                                                    HorizontalAlignment="Left"
+                                                    IsVisible="{Binding HasKnownArchitecture}">
+                                                <TextBlock Text="{Binding ArchitectureText}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Biblioteca ainda vazia -->
+                <Border Classes="panel" IsVisible="{Binding LibraryIsEmpty}" Padding="40">
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                MaxWidth="430"
+                                Spacing="14">
+                        <Border Width="74"
+                                Height="74"
+                                CornerRadius="{DynamicResource RadiusLarge}"
+                                Background="{DynamicResource SurfaceElevatedBrush}"
+                                HorizontalAlignment="Center">
+                            <ctl:IconGlyph Classes="muted"
+                                           Size="34"
+                                           Data="{StaticResource IconGamepad}"
+                                           HorizontalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Nenhum jogo por aqui ainda"
+                                   Classes="title"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Clique em Adicionar jogo, escolha o executável no explorador de arquivos e ele passa a aparecer nesta biblioteca."
+                                   Classes="caption"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center" />
+                        <Button Classes="accent"
+                                HorizontalAlignment="Center"
+                                Margin="0,6,0,0"
+                                Command="{Binding AddGameCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ctl:IconGlyph Size="16" Data="{StaticResource IconFolder}" />
+                                <TextBlock Text="Selecionar executável" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Busca sem resultado -->
+                <StackPanel IsVisible="{Binding SearchFoundNothing}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="12">
+                    <TextBlock Text="Nenhum jogo corresponde à busca"
+                               Classes="subtitle"
+                               HorizontalAlignment="Center" />
+                    <Button Classes="ghost"
+                            Content="Limpar busca"
+                            HorizontalAlignment="Center"
+                            Command="{Binding ClearSearchCommand}" />
+                </StackPanel>
+            </Panel>
+
+            <!-- ======================= Painel de detalhes ======================= -->
+            <Border Grid.Column="1"
+                    Classes="panel"
+                    Width="356"
+                    Margin="18,0,0,0"
+                    IsVisible="{Binding HasSelection}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20" Spacing="18">
+
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <Border Grid.Column="0"
+                                    Width="52"
+                                    Height="52"
+                                    CornerRadius="{DynamicResource RadiusMedium}"
+                                    Background="{DynamicResource ArtworkBrush}">
+                                <Panel>
+                                    <Image Source="{Binding SelectedGame.Icon}"
+                                           IsVisible="{Binding SelectedGame.HasIcon}"
+                                           Width="34"
+                                           Height="34"
+                                           Stretch="Uniform" />
+                                    <TextBlock Text="{Binding SelectedGame.Initials}"
+                                               IsVisible="{Binding SelectedGame.HasNoIcon}"
+                                               FontSize="18"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Panel>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="5">
+                                <TextBlock Text="{Binding SelectedGame.Name}"
+                                           Classes="subtitle"
+                                           TextTrimming="CharacterEllipsis" />
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Ellipse Classes="statusDot"
+                                             Classes.online="{Binding SelectedGame.IsRunning}"
+                                             VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding SelectedGame.StatusText}" Classes="caption" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Button Grid.Column="2"
+                                    Classes="ghost iconOnly"
+                                    VerticalAlignment="Top"
+                                    Command="{Binding CloseDetailsCommand}"
+                                    ToolTip.Tip="Fechar detalhes">
+                                <ctl:IconGlyph Size="15" Data="{StaticResource IconClose}" />
+                            </Button>
+                        </Grid>
+
+                        <StackPanel Spacing="6"
+                                    IsVisible="{Binding SelectedGame.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="DESCRIÇÃO" Classes="sectionLabel" />
+                            <TextBlock Text="{Binding SelectedGame.Description}"
+                                       Classes="secondary"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="EXECUTÁVEL" Classes="sectionLabel" />
+                            <Border Classes="inset" Padding="10">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{Binding SelectedGame.ExecutablePath}"
+                                               Classes="mono"
+                                               TextWrapping="Wrap" />
+                                    <Border Classes="badge"
+                                            HorizontalAlignment="Left"
+                                            IsVisible="{Binding SelectedGame.HasKnownArchitecture}">
+                                        <TextBlock Text="{Binding SelectedGame.ArchitectureText}" />
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <Border Classes="divider" />
+
+                        <!-- Cheats salvos -->
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Grid.Column="0" Text="CHEATS SALVOS" Classes="sectionLabel" VerticalAlignment="Center" />
+                                <Button Grid.Column="1"
+                                        Classes="ghost iconOnly"
+                                        Command="{Binding ReadCurrentValuesCommand}"
+                                        ToolTip.Tip="Ler agora os valores na memória do jogo">
+                                    <ctl:IconGlyph Size="14" Data="{StaticResource IconRefresh}" />
+                                </Button>
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding SelectedGame.Cheats}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CheatItemViewModel">
+                                        <Border Classes="inset" Padding="10" Margin="0,0,0,6">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Pointer}"
+                                                               Classes="mono"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <TextBlock Text="no jogo:" Classes="caption" />
+                                                        <TextBlock Text="{Binding CurrentValue}"
+                                                                   Classes="mono"
+                                                                   Foreground="{DynamicResource AccentBrush}"
+                                                                   IsVisible="{Binding IsReadable}" />
+                                                        <TextBlock Text="{Binding CurrentValue}"
+                                                                   Classes="mono"
+                                                                   IsVisible="{Binding !IsReadable}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Summary}" Classes="caption" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1"
+                                                            Orientation="Horizontal"
+                                                            VerticalAlignment="Top">
+                                                    <Button Classes="ghost iconOnly compact"
+                                                            ToolTip.Tip="Aplicar agora"
+                                                            Command="{Binding $parent[ItemsControl].((vm:LibraryViewModel)DataContext).ApplyCheatCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <ctl:IconGlyph Size="15" Data="{StaticResource IconBolt}" />
+                                                    </Button>
+                                                    <Button Classes="ghost iconOnly compact"
+                                                            ToolTip.Tip="Editar cheat"
+                                                            Command="{Binding $parent[ItemsControl].((vm:LibraryViewModel)DataContext).EditCheatCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <ctl:IconGlyph Size="15" Data="{StaticResource IconPencil}" />
+                                                    </Button>
+                                                    <Button Classes="ghost iconOnly compact"
+                                                            ToolTip.Tip="Remover cheat"
+                                                            Command="{Binding $parent[ItemsControl].((vm:LibraryViewModel)DataContext).RemoveCheatCommand}"
+                                                            CommandParameter="{Binding}">
+                                                        <ctl:IconGlyph Size="15" Data="{StaticResource IconTrash}" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="Nenhum cheat salvo para este jogo."
+                                       Classes="caption"
+                                       IsVisible="{Binding !SelectedGame.HasCheats}" />
+
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding CheatFormLabel}"
+                                               Classes="sectionLabel"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <Button Grid.Column="1"
+                                            Classes="ghost iconOnly compact"
+                                            IsVisible="{Binding IsEditingCheat}"
+                                            Command="{Binding CancelCheatEditCommand}"
+                                            ToolTip.Tip="Cancelar edição">
+                                        <ctl:IconGlyph Size="14" Data="{StaticResource IconClose}" />
+                                    </Button>
+                                </Grid>
+                                <TextBox Text="{Binding NewCheatName, Mode=TwoWay}" PlaceholderText="Nome do cheat" />
+                                <TextBox Classes="mono"
+                                         Text="{Binding NewCheatPointer, Mode=TwoWay}"
+                                         PlaceholderText="{Binding SelectedGame.PointerHint}"
+                                         ToolTip.Tip="Cole no formato do Cheat Engine. Colchetes seguem o ponteiro: [jogo.exe + 0x0017E0A8] + 0xEC lê o LocalPlayer e soma o offset do campo. Sem colchetes é endereço estático. Use abs:0x... para um endereço absoluto." />
+                                <Grid ColumnDefinitions="*,8,110">
+                                    <ComboBox Grid.Column="0"
+                                              HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding ValueTypes}"
+                                              SelectedItem="{Binding NewCheatType, Mode=TwoWay}" />
+                                    <TextBox Grid.Column="2"
+                                             Classes="mono"
+                                             Text="{Binding NewCheatValue, Mode=TwoWay}"
+                                             PlaceholderText="Valor" />
+                                </Grid>
+                                <TextBlock Text="Os colchetes seguem o ponteiro, e a base do módulo é resolvida na hora de aplicar. Assim o cheat continua valendo depois de reiniciar o jogo."
+                                           Classes="caption"
+                                           TextWrapping="Wrap" />
+                                <Button Content="{Binding SaveCheatLabel}"
+                                        HorizontalAlignment="Stretch"
+                                        Command="{Binding SaveCheatCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Border Classes="divider" />
+
+                        <!-- Empacotar os cheats em um executável independente -->
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="BINÁRIO DO TRAINER" Classes="sectionLabel" />
+                            <TextBlock Text="Gera um .exe isolado com todos os cheats deste jogo, que aplica os valores sem precisar do GaussHacking aberto."
+                                       Classes="caption"
+                                       TextWrapping="Wrap" />
+                            <CheckBox Content="Embutir o runtime .NET (arquivo maior, roda em qualquer PC)"
+                                      IsChecked="{Binding SelfContainedTrainer, Mode=TwoWay}" />
+                            <Button Classes="accent"
+                                    HorizontalAlignment="Stretch"
+                                    IsEnabled="{Binding !IsBusy}"
+                                    Command="{Binding GenerateTrainerCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <ctl:IconGlyph Size="15" Data="{StaticResource IconPackage}" />
+                                    <TextBlock Text="Gerar binário" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <Border Classes="divider" />
+
+                        <Button Classes="danger"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding RemoveSelectedCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                <ctl:IconGlyph Size="15" Data="{StaticResource IconTrash}" />
+                                <TextBlock Text="Remover da biblioteca" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

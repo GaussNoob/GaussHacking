@@ -1,0 +1,24 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:presentation="using:GaussHacking.Presentation"
+             x:Class="GaussHacking.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.DataTemplates>
+        <presentation:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://GaussHacking/Presentation/Themes/Palette.axaml" />
+                <ResourceInclude Source="avares://GaussHacking/Presentation/Themes/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://GaussHacking/Presentation/Themes/Controls.axaml" />
+    </Application.Styles>
+</Application>

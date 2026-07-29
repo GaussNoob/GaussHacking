@@ -1,0 +1,117 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:GaussHacking.Presentation.ViewModels"
+        xmlns:conv="using:GaussHacking.Presentation.Converters"
+        xmlns:ctl="using:GaussHacking.Presentation.Controls"
+        mc:Ignorable="d"
+        d:DesignWidth="1180"
+        d:DesignHeight="720"
+        x:Class="GaussHacking.Presentation.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="GaussHacking"
+        Width="1180"
+        Height="720"
+        MinWidth="940"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}">
+
+    <Grid ColumnDefinitions="236,*">
+
+        <!-- ============ Barra lateral ============ -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource StrokeBrush}"
+                BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16,20,16,16">
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" Margin="4,0,0,24">
+                    <Border Width="38"
+                            Height="38"
+                            CornerRadius="{DynamicResource RadiusSmall}"
+                            Background="{DynamicResource AccentBrush}">
+                        <TextBlock Text="&gt;_"
+                                   FontFamily="{DynamicResource MonoFontFamily}"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentContrastBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ApplicationName}"
+                                   FontFamily="{DynamicResource MonoFontFamily}"
+                                   FontSize="15"
+                                   FontWeight="Bold" />
+                        <TextBlock Text="{Binding Tagline}" Classes="caption" />
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Grid.Row="1" Text="NAVEGAÇÃO" Classes="sectionLabel" Margin="4,0,0,8" />
+
+                <ItemsControl Grid.Row="2" ItemsSource="{Binding Pages}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PageViewModel">
+                            <Button Classes="nav"
+                                    Classes.active="{Binding IsActive}"
+                                    Margin="0,0,0,4"
+                                    Command="{Binding $parent[ItemsControl].((vm:MainWindowViewModel)DataContext).NavigateCommand}"
+                                    CommandParameter="{Binding}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <ctl:IconGlyph Size="18"
+                                                   Foreground="{Binding $parent[Button].Foreground}"
+                                                   Data="{Binding IconKey, Converter={x:Static conv:ResourceKeyConverter.Instance}}" />
+                                    <TextBlock Text="{Binding Title}"
+                                               VerticalAlignment="Center"
+                                               Foreground="{Binding $parent[Button].Foreground}" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Grid.Row="3" Classes="inset" Padding="12">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ctl:IconGlyph Size="15" Data="{StaticResource IconInfo}" />
+                            <TextBlock Text="Aviso" FontWeight="SemiBold" Classes="caption" />
+                        </StackPanel>
+                        <TextBlock Text="Use somente em jogos offline e de sua propriedade."
+                                   Classes="caption"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ============ Área principal ============ -->
+        <Grid Grid.Column="1" RowDefinitions="*,Auto">
+
+            <TransitioningContentControl Grid.Row="0" Content="{Binding CurrentPage}">
+                <TransitioningContentControl.PageTransition>
+                    <CrossFade Duration="0:0:0.18" />
+                </TransitioningContentControl.PageTransition>
+            </TransitioningContentControl>
+
+            <Border Grid.Row="1"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource StrokeBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="20,0"
+                    Height="36">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Ellipse Classes="statusDot"
+                             Classes.online="{Binding Status.IsSuccess}"
+                             Classes.failed="{Binding Status.IsError}" />
+                    <TextBlock Text="{Binding Status.Message}"
+                               Classes="caption"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

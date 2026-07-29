@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:GaussHacking.Presentation.ViewModels.Dialogs"
+        mc:Ignorable="d"
+        x:Class="GaussHacking.Presentation.Views.Dialogs.ConfirmDialog"
+        x:DataType="vm:ConfirmDialogViewModel"
+        Title="{Binding Title}"
+        Width="440"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppBackgroundBrush}">
+
+    <StackPanel Margin="26,24" Spacing="20">
+        <StackPanel Spacing="8">
+            <TextBlock Text="{Binding Title}" Classes="title" />
+            <TextBlock Text="{Binding Message}" Classes="secondary" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Classes="ghost" Content="Cancelar" Command="{Binding CancelCommand}" />
+            <Button Classes="danger"
+                    Content="{Binding ConfirmText}"
+                    Command="{Binding ConfirmCommand}"
+                    IsDefault="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

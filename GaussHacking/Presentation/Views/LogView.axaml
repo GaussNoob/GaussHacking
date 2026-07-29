@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:GaussHacking.Presentation.ViewModels"
+             xmlns:ctl="using:GaussHacking.Presentation.Controls"
+             mc:Ignorable="d"
+             d:DesignWidth="940"
+             d:DesignHeight="680"
+             x:Class="GaussHacking.Presentation.Views.LogView"
+             x:DataType="vm:LogViewModel">
+
+    <Grid RowDefinitions="Auto,*" Margin="24,22,24,20">
+
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Text="Registro" Classes="display" />
+                <TextBlock Text="Tudo que o app gravou, da mais recente para a mais antiga."
+                           Classes="caption"
+                           Margin="0,4,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Button Classes="ghost iconOnly"
+                        Command="{Binding RefreshCommand}"
+                        ToolTip.Tip="Recarregar registro">
+                    <ctl:IconGlyph Size="17" Data="{StaticResource IconRefresh}" />
+                </Button>
+                <Button Classes="danger" Command="{Binding ClearCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ctl:IconGlyph Size="15" Data="{StaticResource IconTrash}" />
+                        <TextBlock Text="Limpar" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="panel" Padding="10">
+            <Panel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Entries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LogEntryViewModel">
+                                <Grid ColumnDefinitions="110,66,*" Margin="6,5">
+                                    <TextBlock Grid.Column="0" Text="{Binding Timestamp}" Classes="mono" />
+
+                                    <Border Grid.Column="1"
+                                            Classes="badge"
+                                            Classes.online="{Binding IsSuccess}"
+                                            Classes.failed="{Binding IsError}"
+                                            Classes.warned="{Binding IsWarning}"
+                                            HorizontalAlignment="Left"
+                                            Padding="7,2">
+                                        <TextBlock Text="{Binding LevelText}" />
+                                    </Border>
+
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Message}"
+                                               Classes="secondary"
+                                               TextWrapping="Wrap"
+                                               Margin="8,0,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <StackPanel IsVisible="{Binding IsEmpty}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="10">
+                    <ctl:IconGlyph Classes="muted"
+                                   Size="30"
+                                   Data="{StaticResource IconLog}"
+                                   HorizontalAlignment="Center" />
+                    <TextBlock Text="Nenhum evento registrado ainda"
+                               Classes="subtitle"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Panel>
+        </Border>
+    </Grid>
+</UserControl>

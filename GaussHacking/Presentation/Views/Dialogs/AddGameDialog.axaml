@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:GaussHacking.Presentation.ViewModels.Dialogs"
+        xmlns:ctl="using:GaussHacking.Presentation.Controls"
+        mc:Ignorable="d"
+        x:Class="GaussHacking.Presentation.Views.Dialogs.AddGameDialog"
+        x:DataType="vm:AddGameDialogViewModel"
+        Title="Adicionar jogo"
+        Width="520"
+        Height="480"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppBackgroundBrush}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Cabeçalho com o executável escolhido -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource StrokeBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="24,20">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Grid.Column="0"
+                        Width="64"
+                        Height="64"
+                        CornerRadius="{DynamicResource RadiusMedium}"
+                        Background="{DynamicResource ArtworkBrush}">
+                    <Panel>
+                        <Image Source="{Binding Icon}"
+                               IsVisible="{Binding HasIcon}"
+                               Width="42"
+                               Height="42"
+                               Stretch="Uniform" />
+                        <ctl:IconGlyph Classes="muted"
+                                       Size="26"
+                                       Data="{StaticResource IconGamepad}"
+                                       IsVisible="{Binding HasNoIcon}"
+                                       HorizontalAlignment="Center" />
+                    </Panel>
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Spacing="5">
+                    <TextBlock Text="{Binding FileName}"
+                               Classes="subtitle"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Publisher}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding ExecutablePath}"
+                               Classes="mono"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Dados editáveis -->
+        <StackPanel Grid.Row="1" Margin="24,22" Spacing="18">
+            <StackPanel Spacing="8">
+                <TextBlock Text="NOME NA BIBLIOTECA" Classes="sectionLabel" />
+                <TextBox Text="{Binding Name, Mode=TwoWay}" PlaceholderText="Como o jogo aparecerá na lista" />
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="DESCRIÇÃO (OPCIONAL)" Classes="sectionLabel" />
+                <TextBox Text="{Binding Description, Mode=TwoWay}"
+                         PlaceholderText="Notas sobre versão, mods, plataforma..."
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Height="88"
+                         VerticalContentAlignment="Top" />
+            </StackPanel>
+
+            <Border Classes="inset" Padding="12">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ctl:IconGlyph Classes="muted" Size="16" Data="{StaticResource IconInfo}" />
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Processo monitorado" Classes="caption" />
+                        <TextBlock Text="{Binding ProcessName}" Classes="mono" />
+                    </StackPanel>
+                    <Border Classes="divider" Width="1" Height="30" Margin="6,0" />
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Arquitetura" Classes="caption" />
+                        <TextBlock Text="{Binding ArchitectureText}" Classes="mono" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Ações -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource StrokeBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="24,16">
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="ghost" Content="Cancelar" Command="{Binding CancelCommand}" />
+                <Button Classes="accent" Command="{Binding ConfirmCommand}" IsDefault="True">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ctl:IconGlyph Size="16" Data="{StaticResource IconCheck}" />
+                        <TextBlock Text="Adicionar à biblioteca" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
